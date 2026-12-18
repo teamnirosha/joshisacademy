@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import Lenis from "lenis";
 import {
@@ -8,13 +8,14 @@ import {
   Menu,
   MessageSquare,
   Phone,
-  Sparkles,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EnquiryDialog } from "./enquiry-dialog";
+import { TestSeriesStrip, testSeriesEnabled, testSeriesHeight } from "./sections/TestSeriesStrip";
+import { AdmissionAnnouncement } from "./admission-announcement";
 import { BrandLoader } from "./brand-loader";
-import { site, announcement } from "@/content/site";
+import { site } from "@/content/site";
 
 const navItems = [
   { label: "Courses", to: "/courses" },
@@ -30,9 +31,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [enquireOpen, setEnquireOpen] = useState(false);
-  const [showAnnouncement, setShowAnnouncement] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(64);
   const location = useLocation();
 
   // Initialize buttery smooth Lenis momentum scrolling
@@ -71,12 +69,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
     phone?: string;
     whatsapp?: string;
     email?: string;
-    announcement?: {
-      enabled: boolean;
-      badge: string;
-      text: string;
-      expiry: string;
-    };
   } | null>(null);
 
   // Fetch live published settings with fallback
@@ -86,18 +78,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       .then((data) => {
         if (data.success && data.settings) {
           setLiveSettings(data.settings);
-          if (data.settings.announcement?.enabled) {
-            const isExpired =
-              data.settings.announcement.expiry &&
-              new Date(data.settings.announcement.expiry) < new Date();
-            if (!isExpired) {
-              setShowAnnouncement(true);
-            } else {
-              setShowAnnouncement(false);
-            }
-          } else {
-            setShowAnnouncement(false);
-          }
         }
       })
       .catch(() => {});
@@ -107,35 +87,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const currentTagline = liveSettings?.tagline || site.tagline;
   const currentPhone = liveSettings?.phone || site.phone;
   const currentWhatsapp = liveSettings?.whatsapp || site.whatsapp;
-  const currentAnnouncementBadge = liveSettings?.announcement?.badge || announcement.badge;
-  const currentAnnouncementText = liveSettings?.announcement?.text || announcement.text;
-
-  useEffect(() => {
-    if (announcement.enabled && !liveSettings) {
-      const isExpired = announcement.expiry && new Date(announcement.expiry) < new Date();
-      if (!isExpired) {
-        setShowAnnouncement(true);
-      }
-    }
-  }, [liveSettings]);
-
-  // Measure total fixed header height so we can offset page content with zero excess gap
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const updateHeight = () => {
-      setHeaderHeight(el.offsetHeight);
-    };
-    updateHeight();
-    const ro = new ResizeObserver(updateHeight);
-    ro.observe(el);
-    window.addEventListener("resize", updateHeight);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", updateHeight);
-    };
-  }, [showAnnouncement, scrolled]);
-
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
@@ -151,30 +102,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("open-enquiry", handleOpenEnquiry);
   }, []);
 
-  const isHome = location.pathname === "/";
+  const showTestSeries = location.pathname === "/" && testSeriesEnabled;
   const isCmsRoute = location.pathname.startsWith("/admin");
-
-  // Automatically trigger attractive enquiry popup ONLY ONCE for first-time new visitors
-  useEffect(() => {
-    if (isCmsRoute) return;
-
-    try {
-      const alreadyShown = localStorage.getItem("joshis_enquiry_popup_shown_v1");
-      if (alreadyShown) {
-        return;
-      }
-
-      // First time new visitor: show once after 5 seconds, then mark as shown
-      const timer = setTimeout(() => {
-        setEnquireOpen(true);
-        try {
-          localStorage.setItem("joshis_enquiry_popup_shown_v1", "true");
-        } catch (e) {}
-      }, 5000);
-
-      return () => clearTimeout(timer);
-    } catch (e) {}
-  }, [isCmsRoute]);
 
   // Close menu on route change
   useEffect(() => {
@@ -190,44 +119,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-background text-foreground flex flex-col antialiased">
       <BrandLoader />
 
-      {/* Fixed Institutional Header + Announcement Bar */}
+      {/* Fixed Institutional Header */}
       <header
-        ref={headerRef}
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           scrolled
             ? "border-b border-border bg-[rgba(250,249,245,0.98)] backdrop-blur-md shadow-xs"
             : "border-b border-border/40 bg-ivory"
         }`}
       >
-        {/* Top Announcement Bar */}
-        {showAnnouncement && (
-          <div
-            className={`w-full transition-all duration-300 overflow-hidden ${
-              scrolled
-                ? "max-h-0 opacity-0 py-0 border-none"
-                : "max-h-24 sm:max-h-12 opacity-100 py-1.5 sm:py-2 border-b border-violet/15 bg-white text-ink shadow-2xs"
-            }`}
-            role="region"
-            aria-label="Academic Announcement"
-          >
-            <div className="mx-auto flex max-w-6xl items-center justify-center gap-1.5 sm:gap-3 flex-wrap px-3 text-center">
-              <span className="inline-flex items-center gap-1 rounded bg-violet text-ivory px-2 sm:px-2.5 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider shadow-2xs shrink-0">
-                <Sparkles className="size-2.5 sm:size-3 text-amber-300" />
-                {currentAnnouncementBadge}
-              </span>
-              <span className="text-[11px] sm:text-xs font-medium tracking-tight text-ink">
-                {currentAnnouncementText}
-              </span>
-              <button
-                onClick={() => setEnquireOpen(true)}
-                className="text-[11px] sm:text-xs font-medium text-violet underline underline-offset-4 hover:text-royal transition-colors cursor-pointer shrink-0"
-              >
-                Enquire Now →
-              </button>
-            </div>
-          </div>
-        )}
-
+        {showTestSeries && <TestSeriesStrip />}
         <div className="mx-auto flex h-[58px] sm:h-[64px] max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 gap-2 sm:gap-4">
           {/* Logo + Institutional Title - compact, crisp, clean branding */}
           <Link
@@ -365,10 +265,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Main Content Area - offset by header + announcement height */}
       <main
-        className="flex-1 w-full max-w-full overflow-x-hidden pb-16 lg:pb-0"
-        style={{ paddingTop: `${headerHeight}px` }}
+        className="flex-1 w-full max-w-full overflow-x-hidden pt-[59px] sm:pt-[65px] pb-16 lg:pb-0"
+        style={showTestSeries ? { marginTop: testSeriesHeight } : undefined}
       >
         {children}
       </main>
@@ -426,6 +325,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Global Enquiry Dialog */}
+      <AdmissionAnnouncement blocked={menuOpen || enquireOpen} onEnquire={() => setEnquireOpen(true)} />
       <EnquiryDialog open={enquireOpen} onOpenChange={setEnquireOpen} />
     </div>
   );
