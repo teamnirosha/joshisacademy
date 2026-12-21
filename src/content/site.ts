@@ -28,8 +28,8 @@ export const site = {
   tagline: "Gyan Ki Varsha",
   location: "Kharadi, Pune, Maharashtra",
   addressDisplay: "Kharadi, Pune, Maharashtra, India",
-  phone: "07030554317",
-  whatsapp: "07030554317",
+  phone: "+91 7030554317",
+  whatsapp: "+91 7030554317",
   geo: {
     latitude: 18.5515,
     longitude: 73.9468,
@@ -755,7 +755,7 @@ export const articles = [
     slug: "cbse-icse-science-tuition-kharadi-wagholi-vimannagar",
     category: "Board Preparation",
     classLevel: "Class IX & X",
-    title: "CBSE & ICSE Science Tuition in Kharadi, Wagholi & Viman Nagar: A Parent's Guide",
+    title: "CBSE & ICSE Science Coaching in Kharadi, Wagholi & Viman Nagar: A Parent's Guide",
     excerpt:
       "Key strategies to ensure your child excels in 9th & 10th grade Physics, Chemistry, and Biology across top schools in Kharadi and Eastern Pune.",
     readingTime: "6 min read",
@@ -911,3 +911,8 @@ export const articles = [
     ],
   },
 ];
+
+export function whatsappUrl(number: string = site.whatsapp) {
+  const digits = number.replace(/\D/g, "").replace(/^0/, "");
+  return "https://wa.me/" + (digits.length === 10 ? "91" + digits : digits);
+}

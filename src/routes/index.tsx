@@ -20,7 +20,7 @@ import pillar05Image from "@/assets/pillar 05.jfif";
 import { LocalSeoAreas } from "@/components/sections/LocalSeoAreas";
 import { LatestVideos } from "@/components/sections/LatestVideos";
 import { GoogleReviewsSection } from "@/components/sections/GoogleReviewsSection";
-import { courses, faqs, site } from "@/content/site";
+import { courses, faqs, site, whatsappUrl } from "@/content/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -171,7 +171,7 @@ function HomePage() {
 
               {/* Concise Description Paragraph */}
               <p className="text-[15px] sm:text-[17px] lg:text-[18px] leading-[1.5] text-ivory/85 font-sans max-w-[560px] mb-6 sm:mb-8 font-normal">
-                Concept-focused Science coaching for CBSE, ICSE &amp; State Board Classes IX-X, with
+                Concept-focused Science coaching for CBSE and ICSE Classes IX–X, with
                 small batches, structured practice and individual attention.
               </p>
 
@@ -199,7 +199,7 @@ function HomePage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="size-4 text-amber-400 flex-shrink-0" />
-                  <span>90%+ Board Success</span>
+                  <span>50% of Students Scored Above 90%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="size-4 text-amber-400 flex-shrink-0" />
@@ -270,10 +270,10 @@ function HomePage() {
             <div className="px-1 flex flex-col items-center justify-center">
               <div className="flex items-center gap-1.5 mb-0.5">
                 <Star className="size-4 sm:size-5 text-[#d97706]" />
-                <span className="font-sans text-lg sm:text-2xl text-ink font-normal">90%+</span>
+                <span className="font-sans text-sm min-[390px]:text-base sm:text-xl lg:text-2xl text-ink font-normal">50% of Students</span>
               </div>
               <span className="text-[10px] sm:text-[11px] font-normal uppercase tracking-wider text-muted-foreground leading-tight">
-                Scored in Board Exams
+                SCORED ABOVE 90% IN 2024–25
               </span>
             </div>
 
@@ -623,7 +623,7 @@ function HomePage() {
               I'M INTERESTED →
             </Button>
             <a
-              href={`https://wa.me/${site.whatsapp.replace(/\D/g, "")}`}
+              href={whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="h-12 px-8 border border-ivory/30 bg-transparent text-ivory hover:bg-white/10 text-xs font-medium uppercase tracking-wider rounded-md flex items-center justify-center gap-2 transition-all"

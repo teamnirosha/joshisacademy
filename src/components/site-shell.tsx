@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import Lenis from "lenis";
 import {
   ArrowRight,
@@ -15,10 +15,11 @@ import { EnquiryDialog } from "./enquiry-dialog";
 import { TestSeriesStrip, testSeriesEnabled, testSeriesHeight } from "./sections/TestSeriesStrip";
 import { AdmissionAnnouncement } from "./admission-announcement";
 import { BrandLoader } from "./brand-loader";
-import { site } from "@/content/site";
+import { site, whatsappUrl } from "@/content/site";
 
 const navItems = [
   { label: "Courses", to: "/courses" },
+  { label: "Admissions", to: "/admissions" },
   { label: "Results", to: "/results" },
   { label: "Faculty", to: "/faculty" },
   { label: "About", to: "/about" },
@@ -31,7 +32,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [enquireOpen, setEnquireOpen] = useState(false);
+  const lenisRef = useRef<Lenis | null>(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Initialize buttery smooth Lenis momentum scrolling
   useEffect(() => {
@@ -44,6 +47,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       wheelMultiplier: 1,
       touchMultiplier: 1.5,
     });
+    lenisRef.current = lenis;
 
     lenis.on("scroll", (e: { scroll: number }) => {
       setScrolled(e.scroll > 10);
@@ -58,9 +62,25 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      lenisRef.current = null;
       lenis.destroy();
     };
   }, []);
+
+  const handleLogoClick = () => {
+    setMenuOpen(false);
+    if (location.pathname === "/") {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } else if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  };
 
   const [liveSettings, setLiveSettings] = useState<{
     site_name?: string;
@@ -116,7 +136,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-background text-foreground flex flex-col antialiased">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-background text-foreground flex flex-col antialiased">
       <BrandLoader />
 
       {/* Fixed Institutional Header */}
@@ -132,8 +152,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
           {/* Logo + Institutional Title - compact, crisp, clean branding */}
           <Link
             to="/"
-            className="flex items-center gap-2 sm:gap-2.5 group cursor-pointer focus:outline-none shrink-0 min-w-0"
-            aria-label={`${currentSiteName} Home`}
+            onClick={handleLogoClick}
+            className="flex items-center gap-2 sm:gap-2.5 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 rounded-md shrink-0 min-w-0"
+            aria-label="Joshi’s Academy Home"
           >
             <div className="relative size-[34px] sm:size-[42px] shrink-0 rounded-full bg-white shadow-xs flex items-center justify-center p-0.5 border border-border/70 transition-transform duration-300 group-hover:scale-105">
               <img
@@ -156,14 +177,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
           {/* Desktop Navigation Links */}
           <nav
-            className="hidden items-center gap-3 xl:gap-6 lg:flex shrink-0"
+            className="hidden items-center gap-2.5 xl:gap-5 lg:flex shrink-0"
             aria-label="Primary Navigation"
           >
             {navItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="text-[11px] xl:text-[12px] font-medium tracking-[0.08em] uppercase transition-colors text-ink/70 hover:text-violet"
+                className="text-[11px] xl:text-[12px] font-medium tracking-[0.06em] xl:tracking-[0.08em] uppercase transition-colors text-ink/70 hover:text-violet whitespace-nowrap"
                 activeProps={{
                   className: "!text-violet !font-semibold",
                 }}
@@ -175,12 +196,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
           {/* Action CTA */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <button
-              onClick={() => setEnquireOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 h-[36px] sm:h-[42px] px-2.5 sm:px-6 text-[10px] sm:text-[12px] font-semibold tracking-[0.06em] sm:tracking-[0.08em] uppercase transition-all rounded-md cursor-pointer shadow-sm bg-violet text-ivory hover:bg-violet/90 hover:shadow-md"
+            <Link
+              to="/admissions"
+              className="inline-flex items-center justify-center gap-1.5 h-[36px] sm:h-[42px] px-2.5 sm:px-5 xl:px-6 text-[10px] sm:text-[11.5px] xl:text-[12px] font-semibold tracking-[0.06em] sm:tracking-[0.08em] uppercase transition-all rounded-md cursor-pointer shadow-sm bg-violet text-ivory hover:bg-violet/90 hover:shadow-md whitespace-nowrap"
             >
               <span className="hidden xs:inline">I'M </span>INTERESTED →
-            </button>
+            </Link>
 
             {/* Mobile Menu Trigger */}
             <button
@@ -200,8 +221,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {menuOpen && (
         <div className="fixed inset-0 z-50 flex flex-col bg-ink p-6 text-ivory animate-in fade-in duration-200 lg:hidden overflow-y-auto w-full max-w-full">
           <div className="flex items-center justify-between border-b border-ivory/15 pb-5">
-            <div className="flex items-center gap-3.5">
-              <div className="relative size-12 shrink-0 rounded-full bg-white p-0.5 shadow-sm">
+            <Link
+              to="/"
+              onClick={handleLogoClick}
+              aria-label="Joshi’s Academy Home"
+              className="flex items-center gap-3.5 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender rounded-md"
+            >
+              <div className="relative size-12 shrink-0 rounded-full bg-white p-0.5 shadow-sm transition-transform duration-300 group-hover:scale-105">
                 <img
                   src="/brand/logo.png"
                   alt={`${site.name} Seal`}
@@ -218,7 +244,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   {site.tagline}
                 </span>
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
@@ -246,16 +272,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="space-y-3 pt-5 border-t border-ivory/15">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setEnquireOpen(true);
-              }}
+            <Link
+              to="/admissions"
+              onClick={() => setMenuOpen(false)}
               className="w-full flex items-center justify-center gap-2 bg-amber-400 text-ink h-12 text-xs font-semibold tracking-[0.12em] uppercase hover:bg-amber-300 transition-colors shadow-md rounded-md cursor-pointer"
             >
               I'M INTERESTED <ArrowRight className="size-4" />
-            </button>
+            </Link>
 
             <div className="flex items-center justify-between text-xs text-ivory/60 pt-2">
               <span>📍 Kharadi, Pune</span>
@@ -266,7 +289,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       )}
 
       <main
-        className="flex-1 w-full max-w-full overflow-x-hidden pt-[59px] sm:pt-[65px] pb-16 lg:pb-0"
+        className="flex-1 w-full max-w-full overflow-x-clip pt-[59px] sm:pt-[65px] pb-16 lg:pb-0"
         style={showTestSeries ? { marginTop: testSeriesHeight } : undefined}
       >
         {children}
@@ -275,6 +298,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {/* Footer Component */}
       <Footer
         onEnquire={() => setEnquireOpen(true)}
+        onLogoClick={handleLogoClick}
         siteName={currentSiteName}
         tagline={currentTagline}
         phone={currentPhone}
@@ -299,7 +323,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </a>
 
         <a
-          href={currentWhatsapp ? `https://wa.me/${currentWhatsapp.replace(/\D/g, "")}` : "#"}
+          href={currentWhatsapp ? whatsappUrl(currentWhatsapp) : "#"}
           onClick={(e) => {
             if (!currentWhatsapp) {
               e.preventDefault();
@@ -312,20 +336,19 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <span className="text-[10px] font-medium uppercase tracking-wider truncate">WHATSAPP</span>
         </a>
 
-        <button
-          type="button"
-          onClick={() => setEnquireOpen(true)}
+        <Link
+          to="/admissions"
           className="flex items-center justify-center gap-1 bg-violet text-ivory hover:bg-violet/90 transition-colors cursor-pointer px-1"
         >
           <span className="text-[9.5px] font-medium uppercase tracking-wider truncate">
             I'M INTERESTED
           </span>
           <ArrowRight className="size-3 shrink-0" />
-        </button>
+        </Link>
       </div>
 
       {/* Global Enquiry Dialog */}
-      <AdmissionAnnouncement blocked={menuOpen || enquireOpen} onEnquire={() => setEnquireOpen(true)} />
+      <AdmissionAnnouncement blocked={menuOpen || enquireOpen} onEnquire={() => void navigate({ to: "/admissions" })} />
       <EnquiryDialog open={enquireOpen} onOpenChange={setEnquireOpen} />
     </div>
   );
@@ -333,6 +356,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
 function Footer({
   onEnquire,
+  onLogoClick,
   siteName,
   tagline,
   phone,
@@ -340,6 +364,7 @@ function Footer({
   addressDisplay,
 }: {
   onEnquire: () => void;
+  onLogoClick: () => void;
   siteName: string;
   tagline: string;
   phone: string;
@@ -353,8 +378,13 @@ function Footer({
           {/* ── Column 1: Identity + Contact ──────────────────────── */}
           <div>
             {/* Logo & Brand */}
-            <div className="flex items-center gap-3">
-              <div className="relative size-12 shrink-0 rounded-full bg-white p-0.5 shadow-xs">
+            <Link
+              to="/"
+              onClick={onLogoClick}
+              aria-label="Joshi’s Academy Home"
+              className="inline-flex items-center gap-3 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender rounded-md"
+            >
+              <div className="relative size-12 shrink-0 rounded-full bg-white p-0.5 shadow-xs transition-transform duration-300 group-hover:scale-105">
                 <img
                   src="/brand/logo.png"
                   alt={`${siteName} Seal`}
@@ -371,7 +401,7 @@ function Footer({
                   {tagline}
                 </span>
               </div>
-            </div>
+            </Link>
 
             <p className="mt-4 max-w-sm text-xs leading-relaxed text-ivory/65">
               {site.description}
@@ -389,7 +419,7 @@ function Footer({
                 <span>{phone}</span>
               </a>
               <a
-                href={whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, "")}` : "#"}
+                href={whatsapp ? whatsappUrl(whatsapp) : "#"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2.5 text-ivory/75 hover:text-emerald-400 transition-colors"

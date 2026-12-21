@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Compass, Phone, MessageSquare, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero, seoMeta } from "@/components/page-hero";
-import { site } from "@/content/site";
+import { site, whatsappUrl } from "@/content/site";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -120,7 +120,7 @@ function ContactPage() {
 
               {/* WhatsApp */}
               <a
-                href={`https://wa.me/${site.whatsapp.replace(/\D/g, "")}`}
+                href={whatsappUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-4 group min-w-0"

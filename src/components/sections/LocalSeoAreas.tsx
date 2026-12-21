@@ -212,7 +212,7 @@ export function LocalSeoAreas() {
           </h2>
 
           <p className="mt-2.5 text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed">
-            Conveniently located in Kharadi, Pune. Specialist CBSE &amp; ICSE Science tuition (Classes IX &amp; X)
+            Conveniently located in Kharadi, Pune. Specialist CBSE &amp; ICSE Science Coaching (Classes IX &amp; X)
             with small batches, structured practice and proven 90%+ board results.
           </p>
         </div>
@@ -227,7 +227,7 @@ export function LocalSeoAreas() {
                 : "bg-white text-ink/75 border border-border/80 hover:border-[#35208f]/40 hover:bg-slate-50"
             }`}
           >
-            All 6 Locations
+            Areas We Serve
           </button>
           {locationAreasData.map((area) => (
             <button
@@ -325,7 +325,7 @@ export function LocalSeoAreas() {
               <span>Limited Batch Seats Available</span>
             </div>
             <h3 className="font-display text-xl sm:text-2xl font-semibold text-white">
-              Looking for Science Tuition Near You?
+              Looking for Science Coaching Near You?
             </h3>
             <p className="text-xs text-ivory/80 max-w-xl leading-relaxed">
               Admissions open for CBSE &amp; ICSE Classes IX &amp; X. Direct concept guidance and

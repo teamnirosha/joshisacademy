@@ -22,6 +22,7 @@ import type { YouTubeChannelConfig, YouTubePlaylistItem } from "@/services/youtu
 import { VideoModal } from "@/components/youtube/VideoModal";
 import { ShortsCarousel } from "@/components/youtube/ShortsCarousel";
 import { PlaylistDetailModal } from "@/components/youtube/PlaylistDetailModal";
+import { kolkataDay, rotateHomepageVideos } from "@/lib/youtube-rotation";
 
 const INITIAL_VISIBLE_VIDEOS = 8;
 const LOAD_MORE_STEP = 4;
@@ -32,7 +33,7 @@ export function LatestVideos() {
   const [videos, setVideos] = useState<YouTubeVideoItem[]>([]);
   const [shorts, setShorts] = useState<YouTubeVideoItem[]>([]);
   const [playlists, setPlaylists] = useState<YouTubePlaylistItem[]>([]);
-  const [featuredVideo, setFeaturedVideo] = useState<YouTubeVideoItem | null>(null);
+  const [day, setDay] = useState(() => kolkataDay(Date.now()).day);
 
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_VIDEOS);
   const [selectedVideo, setSelectedVideo] = useState<YouTubeVideoItem | null>(null);
@@ -62,10 +63,6 @@ export function LatestVideos() {
             setVideos(data.videos);
           }
 
-          if (data.featuredVideo) {
-            setFeaturedVideo(data.featuredVideo);
-          }
-
           if (data.shorts) setShorts(data.shorts);
           if (data.playlists) setPlaylists(data.playlists);
         }
@@ -82,13 +79,20 @@ export function LatestVideos() {
     };
   }, []);
 
-  // Set default featured video if not explicitly set
+  // Refresh an open homepage at IST midnight without fetching again.
+  useEffect(() => {
+    let timer: number;
+    function updateDay() {
+      const { day, untilMidnight } = kolkataDay(Date.now());
+      setDay(day);
+      timer = window.setTimeout(updateDay, untilMidnight);
+    }
+    updateDay();
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const nonShortVideos = videos.filter((v) => !v.is_short && v.content_type !== "SHORT");
-  const activeFeatured =
-    featuredVideo || nonShortVideos.find((v) => v.is_featured) || nonShortVideos[0] || null;
-  const gridVideos = activeFeatured
-    ? nonShortVideos.filter((v) => v.id !== activeFeatured.id)
-    : nonShortVideos;
+  const [activeFeatured, ...gridVideos] = rotateHomepageVideos(nonShortVideos, day);
   const displayedGridVideos = gridVideos.slice(0, visibleCount);
   const hasMoreVideos = visibleCount < gridVideos.length;
 

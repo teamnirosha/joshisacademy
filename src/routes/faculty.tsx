@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, GraduationCap, ShieldAlert, Award, BookCheck } from "lucide-react";
 import { PageHero, seoMeta } from "@/components/page-hero";
 import { Button } from "@/components/ui/button";
+import varshaImage from "@/assets/varsha-joshi.jpg";
 import { facultyStandards } from "@/content/site";
 
 export const Route = createFileRoute("/faculty")({
@@ -57,6 +58,25 @@ function FacultyPage() {
       />
 
       <section className="section-shell py-24 md:py-36">
+        <article className="mb-16 grid items-center gap-8 border-b border-border pb-16 md:grid-cols-[16rem_1fr]">
+          <img
+            src={varshaImage}
+            alt="Varsha Joshi"
+            className="mx-auto aspect-[4/5] w-full max-w-64 object-cover object-[50%_18%]"
+          />
+          <div>
+            <span className="eyebrow text-violet">Science Specialist</span>
+            <h2 className="mt-4 font-display text-4xl text-ink sm:text-5xl">Varsha Joshi</h2>
+            <p className="mt-3 font-medium text-ink">CBSE and ICSE Classes IX &amp; X</p>
+            <p className="mt-5 max-w-2xl leading-relaxed text-muted-foreground">
+              Varsha Joshi is an experienced Science educator and mentor at Joshi’s Academy.
+              She helps students understand each concept before applying it in structured
+              practice. Small batches give her time to work through individual questions
+              and give each student personal attention.
+            </p>
+          </div>
+        </article>
+
         <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr] items-start">
           <div>
             <span className="eyebrow text-violet">Teaching Philosophy</span>

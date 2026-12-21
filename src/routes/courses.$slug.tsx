@@ -153,10 +153,10 @@ function CourseDetailPage() {
       </section>
 
       {/* Main Course Content Grid */}
-      <section className="section-shell py-24 md:py-36">
-        <div className="grid gap-16 lg:grid-cols-[0.7fr_1.3fr]">
+      <section className="section-shell py-16 md:py-24">
+        <div className="grid gap-12 lg:gap-16 lg:grid-cols-[0.7fr_1.3fr] lg:items-start">
           {/* Left Sticky Summary */}
-          <div className="lg:sticky lg:top-32 lg:self-start space-y-8">
+          <aside className="lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto no-scrollbar space-y-8 pb-2">
             <div>
               <p className="eyebrow text-violet">Course Overview</p>
               <h2 className="mt-4 font-display text-3xl sm:text-4xl text-ink leading-tight">
@@ -199,7 +199,7 @@ function CourseDetailPage() {
                 Book a Free Counselling Session →
               </Button>
             </div>
-          </div>
+          </aside>
 
           {/* Right Detailed Sections */}
           <div className="space-y-16">
